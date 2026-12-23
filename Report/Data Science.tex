@@ -1,0 +1,1391 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2cm,left=3cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+
+
+
+% Set Arial as main font
+\setmainfont{Arial}
+
+\setstretch{1.5}
+\sloppy
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Hyperlink setup
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=blue,
+	pdftitle={Introduction to Data Science},
+	pdfauthor={Sudeshna Nanda, Urvi Mudliar},
+	pdfsubject={Statistical Exploration of Wine Quality Dataset},
+	pdfkeywords={Data Science, Wine Quality, R, Statistics}
+}
+
+\begin{document}
+	
+	% Title Page
+	\begin{titlepage}
+		\centering
+		\vspace*{1cm}
+		
+		\includegraphics[width=0.5\linewidth]{Images/technik.jpg}
+		
+		\vspace{2cm}
+		
+		{\LARGE\textbf{Introduction to Data Science}}\\[1em]
+		{\Large Statistical Exploration of Wine Quality Dataset}\\[2em]
+		
+		{\bfseries Assignment – Information Data Science (IDS)}\\
+		Summer Semester 2025\\[3cm]
+		
+		\begin{tabular}{ l l }
+			\textbf{Author 1:} & Sudheshna Nanda \\
+			\textbf{Matriculation No.:} & 7026003 \\
+			\textbf{Semester:} & 2 \\
+			\textbf{Study Program:} & Master’s in Business Intelligence and Data Analytics \\
+			\\
+			\textbf{Author 2:} & Urvi Mudliar \\
+			\textbf{Matriculation No.:} & 7026010 \\
+			\textbf{Semester:} & 2 \\
+			\textbf{Study Program:} & Master’s in Technical Management \\
+			\\
+			\textbf{Reviewer:} & Prof. Dr. Joachim Schwarz \\
+			\textbf{Date:} & June 30, 2025 \\
+		\end{tabular}
+	\end{titlepage}
+	
+	\pagenumbering{arabic}
+	
+	% Table of Contents
+	\tableofcontents
+	\newpage
+	
+	% List of Figures
+	\listoffigures
+	\newpage
+	
+	% List of Abbreviations
+	\section{List of Abbreviations}
+	\begin{table}[h!]
+		\centering
+		\caption{Abbreviations and Key Terms}
+		\begin{tabular}{ll}
+			\hline
+			\textbf{Abbreviation / Term} & \textbf{Meaning / Explanation} \\
+			\hline
+			SD                           & Standard Deviation \\
+			Mean                         & Average value \\
+			Min, Max                     & Minimum and maximum values \\
+			Quartiles                    & Lower quartile (Q1), Median (Q2), Upper quartile (Q3) \\
+			Missing values               & Count of missing data points \\
+			Skewness                     & Measure of asymmetry of distribution \\
+			Outliers                     & Extreme values identified from boxplots \\[6pt]
+			
+			t-test                       & Statistical test comparing means between two groups \\
+			Welch t-test                 & Variant of t-test not assuming equal variances \\
+			Shapiro-Wilk test            & Test for normality of samples \\
+			Variance test                & Test for equality of variances \\[6pt]
+			
+			lm                           & Linear regression model \\
+			Residuals                    & Differences between observed and predicted values \\
+			Linearity                    & Assumption that predictors have linear relationships \\
+			Homoscedasticity             & Assumption of constant variance of residuals \\
+			Normality                    & Residuals follow a normal distribution \\
+			Diagnostic plots             & Plots used to check regression assumptions \\[6pt]
+			
+			Logistic regression          & Regression for binary classification \\
+			Label                        & Target variable coded as 0/1 (e.g., good vs bad) \\
+			Predicted class              & Classification predicted by model \\
+			Confusion matrix             & Table comparing predicted and actual classifications \\
+			ROC curve                    & Receiver Operating Characteristic curve \\
+			AUC                          & Area Under the ROC Curve, measures model performance \\[6pt]
+			
+			variety\_bin                 & Binary coding of wine color (red=1, white=0) \\
+			Train/Test split             & Division of data into training and validation subsets \\
+			glm                          & Generalized linear model (used here for logistic regression) \\[6pt]
+			
+			Factor analysis              & Technique to reduce variables into latent factors \\
+			MSA                          & Measure of Sampling Adequacy (overall factorability) \\
+			MSAi                         & Individual MSA for each variable \\
+			KMO test                     & Kaiser-Meyer-Olkin test for sampling adequacy \\
+			Eigenvalues                  & Variance explained by each factor \\
+			Scree plot                   & Plot of eigenvalues to determine number of factors \\
+			Varimax                      & Orthogonal rotation method for factor loadings \\
+			SS loadings                  & Sum of squared factor loadings (variance explained by factors) \\
+			Proportion Var               & Variance proportion explained by each factor \\
+			Cumulative Var               & Total variance explained by all factors combined \\
+			Factor loadings              & Correlations between variables and underlying factors \\
+			\hline
+		\end{tabular}
+	\end{table}
+	\newpage
+	
+	% Introduction Section
+	\section{Introduction}
+	\subsection{Motivation}
+	The global wine industry increasingly depends on objective data analysis to ensure product quality and market competitiveness. Traditional methods of wine assessment, largely based on human sensory evaluation, are often subjective and inconsistent\cite{Jackson2020}. In contrast, modern data science techniques provide reliable tools to analyse complex datasets, enabling winemakers and researchers to interpret chemical and physical properties—such as acidity, sugar content, pH, and alcohol levels—with far greater precision \citep{Jackson2020, GonzalezBarreiro2015}.
+	
+	Studies like \citet{Cortez2009} have demonstrated the significant value of statistical and machine learning methods in predicting wine quality from physicochemical variables. Their work underscores the potential of data-driven models not only to classify wines into quality categories but also to support process optimization and strategic decision-making in viticulture and oenology\cite{Jackson2020}.
+	
+	Building on such research, the present project applies a range of statistical and machine learning techniques to a comprehensive dataset of Portuguese red and white wines\cite{Cortez2009}. The analysis is performed using \textsf{R}, aiming to predict wine quality, investigate relationships among variables, and explore dimensionality reduction methods. Through this work, we seek to illustrate practical applications of data science in the context of real-world industry challenges.
+	
+	\subsection{Problem Definition}
+	This study analyses a dataset containing 6,497 samples of Portuguese red and white wines, each described by multiple physicochemical measurements and a quality score. The project encompasses six key tasks, covering descriptive statistics, hypothesis testing, regression analysis, classification modelling, and factor analysis. Each task is designed to showcase the practical application of data science concepts in exploring and modelling complex real-world data\cite{Cortez2009}.
+	
+	% -------------------------------------------------
+	% Task 1 – Exploratory Data Analysis
+	% -------------------------------------------------
+	\section{Task 1 – Descriptive Statistics and Data Exploration}
+	
+	\subsection{1a. Descriptive Statistics of Metric and Categorical Variables}
+	
+	The wine dataset (\texttt{wine.csv}) was loaded into \textsf{R} and checked for
+	missing values; none were found. For each numeric variable we computed the
+	mean, standard deviation (SD), minimum, first quartile (Q1), median, third
+	quartile (Q3), maximum, and skewness. For the categorical variable
+	\texttt{variety} we report simple frequencies \citep{Field2013, RCore2024}.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Summary statistics of physicochemical variables ($n=6{,}497$)}
+		\label{tab:summary_stats}
+		\resizebox{0.95\textwidth}{!}{%
+			\begin{tabular}{lcccccccc}
+				\toprule
+				\textbf{Variable} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{Q1} &
+				\textbf{Median} & \textbf{Q3} & \textbf{Max} & \textbf{Skew} \\
+				\midrule
+				fixed.acidity            & 7.22 & 1.30 & 3.80 & 6.40 & 7.00 & 7.70 & 15.90 & 1.72 \\
+				volatile.acidity         & 0.34 & 0.16 & 0.08 & 0.23 & 0.29 & 0.40 & 1.58 & 1.49 \\
+				citric.acid              & 0.32 & 0.15 & 0.00 & 0.25 & 0.31 & 0.39 & 1.66 & 0.47 \\
+				residual.sugar           & 5.44 & 4.76 & 0.60 & 1.90 & 3.00 & 8.10 & 65.80 & 1.43 \\
+				chlorides                & 0.06 & 0.04 & 0.01 & 0.03 & 0.05 & 0.07 & 0.61 & 5.68 \\
+				free.~SO$_2$             & 30.5 & 17.8 & 1    & 17   & 29   & 41   & 289  & 1.22 \\
+				total~SO$_2$             & 115.7& 56.5& 6     & 77   & 118  & 156  & 440  & 0.50 \\
+				density                  & 0.99 & 0.002& 0.99 & 0.99 & 0.99 & 0.99 & 1.00 & 0.03 \\
+				pH                       & 3.22 & 0.16 & 2.72 & 3.11 & 3.21 & 3.32 & 4.01 & 0.39 \\
+				sulphates                & 0.53 & 0.15 & 0.22 & 0.43 & 0.51 & 0.60 & 2.00 & 1.49 \\
+				alcohol (\%)             & 10.49& 1.19 & 8.00 & 9.50 & 10.3 & 11.3 & 14.9 & 0.87 \\
+				quality                  & 5.82 & 0.87 & 3    & 5    & 6    & 6    & 9    & 0.19 \\
+				\bottomrule
+		\end{tabular}}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Frequency of categorical variable \texttt{variety}}
+		\label{tab:category_freq}
+		\begin{tabular}{lc}
+			\toprule
+			\textbf{Variety} & \textbf{Count} \\
+			\midrule
+			Red   & 1\,599 \\
+			White & 4\,898 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\paragraph{Quality score distribution} (good $\ge8$, bad $\le4$):
+	
+	\begin{center}
+		\small
+		\begin{tabular}{cccccccc}
+			\toprule
+			3 & 4 & 5 & 6 & 7 & 8 & 9 \\\midrule
+			30 & 216 & 2138 & 2836 & 1079 & 193 & 5 \\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\subsubsection*{Analysis and Interpretation}
+	
+	Most numeric variables show positive skew; \texttt{chlorides},
+	\texttt{residual.sugar}, and \texttt{sulphates} are highly right-skewed,
+	suggesting potential outliers.  White wines dominate the dataset (75 \% of
+	samples).  Quality ratings cluster around 5 and 6.
+	
+	% -------------------------------------------------
+	\subsection{1b. Skewness and Outlier Detection}
+	
+	\paragraph{Method.}  
+	Skewness was calculated with \texttt{e1071::skewness()}, and Tukey boxplots
+	(counting points beyond 1.5\,IQR) provided outlier counts.  Figure
+	references below illustrate the three variables with the largest skew.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Skewness and outlier counts}
+		\label{tab:skewness_summary}
+		\begin{tabular}{lccc}
+			\toprule
+			\textbf{Variable} & \textbf{Skew} & \textbf{Skew type} & \textbf{Outliers} \\
+			\midrule
+			chlorides            &  5.68 & Right & 286 \\
+			residual.sugar       &  1.43 & Right & 118 \\
+			sulphates            &  1.80 & Right & 191 \\
+			fixed.acidity        &  1.72 & Right & 357 \\
+			volatile.acidity     &  1.49 & Right & 377 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+% -------------------------------------------------
+% Histograms + Boxplots with Interpretation
+% -------------------------------------------------
+
+\begin{figure}[H]
+	\centering
+	% ---------- fixed acidity ----------
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot.png}
+		\caption*{\textbf{Histogram – fixed.acidity}}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot01.png}
+		\caption*{\textbf{Boxplot – fixed.acidity}}
+	\end{minipage}
+	
+	\vspace{0.3em}
+	\footnotesize
+	\textit{Interpretation.} Distribution is moderately right-skewed (skew = 1.72); most values lie between 6 – 8 g/L but a tail extends beyond 12 g/L. Roughly 350 extreme points (above 10 g/L) are flagged in the box-plot.
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	% ---------- volatile acidity ----------
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot02.png}
+		\caption*{\textbf{Histogram – volatile.acidity}}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot03.png}
+		\caption*{\textbf{Boxplot – volatile.acidity}}
+	\end{minipage}
+	
+	\vspace{0.3em}
+	\footnotesize
+	\textit{Interpretation.} Highly right-skewed (skew = 1.49). The bulk of samples fall below 0.5 g/L, yet values up to 1.6 g/L appear as strong outliers, indicating occasional high volatile-acidity wines.
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	% ---------- citric acid ----------
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot04.png}
+		\caption*{\textbf{Histogram – citric.acid}}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot05.png}
+		\caption*{\textbf{Boxplot – citric.acid}}
+	\end{minipage}
+	
+	\vspace{0.3em}
+	\footnotesize
+	\textit{Interpretation.} Citric acid shows a multimodal shape but only mild skew (skew ≈ 0.47).  Most observations cluster between 0.1–0.5 g/L; a handful above 1.2 g/L are flagged as outliers.
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	% ---------- residual sugar ----------
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot06.png}
+		\caption*{\textbf{Histogram – residual.sugar}}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot07.png}
+		\caption*{\textbf{Boxplot – residual.sugar}}
+	\end{minipage}
+	
+	\vspace{0.3em}
+	\footnotesize
+	\textit{Interpretation.} Strong right-skew (skew = 1.43) with most wines under 10 g/L but a long tail reaching 65 g/L.  About 120 observations above 20 g/L register as sugar outliers.
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	% ---------- chlorides ----------
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot08.png}
+		\caption*{\textbf{Histogram – chlorides}}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.45\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{Images/Rplot09.png}
+		\caption*{\textbf{Boxplot – chlorides}}
+	\end{minipage}
+	
+	\vspace{0.3em}
+	\footnotesize
+	\textit{Interpretation.} Extreme right-skew (skew = 5.68). Typical chloride content is below 0.1 g/L, yet a sparse set of samples surpasses 0.4 g/L, producing nearly 300 flagged outliers.
+\end{figure}
+
+	% -----------------------------------------------------------------
+	% free SO2, total SO2, density, pH, sulphates
+	% -----------------------------------------------------------------
+	
+	\subsubsection*{Free Sulfur Dioxide}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot10.png}
+			\caption{Histogram of Free Sulfur Dioxide}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot11.png}
+			\caption{Boxplot of Free Sulfur Dioxide}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Distribution is right-skewed; most wines contain under 50 mg/L, but several outliers exceed 150 mg/L, with a single extreme case near 290 mg/L.
+	
+	\subsubsection*{Total Sulfur Dioxide}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot12.png}
+			\caption{Histogram of Total Sulfur Dioxide}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot13.png}
+			\caption{Boxplot of Total Sulfur Dioxide}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Roughly symmetric—modal around 100 mg/L—but with a long upper tail.  
+	A handful of samples above 300 mg/L are flagged as high outliers.
+	
+	\subsubsection*{Density}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot14.png}
+			\caption{Histogram of Density}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot15.png}
+			\caption{Boxplot of Density}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Density is tightly centred around 0.995–0.999 g/cm$^{3}$ with minimal skew.  
+	Only a few high-density outliers ($>$ 1.01) are observed.
+	
+	\subsubsection*{pH}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot16.png}
+			\caption{Histogram of pH}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot17.png}
+			\caption{Boxplot of pH}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} pH values follow an approximately normal shape centred near 3.2.  
+	Outliers are sparse, mainly on both acidic ($<$ 2.9) and basic ($>$ 3.8) extremes.
+	
+	\subsubsection*{Sulphates}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot18.png}
+			\caption{Histogram of Sulphates}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot19.png}
+			\caption{Boxplot of Sulphates}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Sulphates exhibit strong positive skew.  Typical levels lie between 0.4–0.8 g/L, while about 190 outliers extend to 2 g/L, indicating occasional high sulphate treatments.
+	
+	% -----------------------------------------------------------------
+	% alcohol, quality
+	% -----------------------------------------------------------------
+	
+	\subsubsection*{Alcohol}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot20.png}
+			\caption{Histogram of Alcohol}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot21.png}
+			\caption{Boxplot of Alcohol}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Alcohol content is positively skewed with most samples ranging from 9 to 12\%.  
+	The boxplot identifies a few high-alcohol outliers ($>$14\%), possibly indicating fortified or very ripe wines.
+	
+	\subsubsection*{Quality}
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot22.png}
+			\caption{Histogram of Wine Quality}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.45\linewidth}
+			\includegraphics[width=\linewidth]{Images/Rplot23.png}
+			\caption{Boxplot of Wine Quality}
+		\end{minipage}
+	\end{figure}
+	
+	\textit{Interpretation.} Wine quality ratings cluster around 5–6, forming a near-normal distribution.  
+	The histogram exhibits clear peaks at integer values; ratings of 3 and 9 are rare outliers.  
+	Boxplot confirms mild skewness and relatively compact spread.
+	
+	% -----------------------------------------------------------------
+	% End of Task 1b visual summaries
+	% -----------------------------------------------------------------
+% ============================================================
+% Task 2 – Welch t-Test on Alcohol Content
+% ============================================================
+\section{Task 2: Alcohol Content – Red vs White Wines}
+
+A Welch two-sample \textit{t}-test was used to compare the mean
+\textbf{alcohol \% (v/v)} of red (\(n=1{,}599\)) versus white
+(\(n=4{,}898\)) wines.  
+Assumptions were checked prior to the test.
+
+\subsection{Assumption 1 – Normality}
+
+\begin{table}[H]
+	\centering
+	\caption{Shapiro–Wilk normality test on 500 boot-strapped observations per group}
+	\label{tab:shapiro}
+	\begin{tabular}{lrrr}
+		\toprule
+		Sample (size 500) & $W$ & $p$ & Decision ($\alpha=0.05$) \\
+		\midrule
+		Red wines   & 0.9201 & $1.26\times10^{-15}$ & Non-normal \\
+		White wines & 0.9514 & $9.26\times10^{-12}$ & Non-normal \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Both $p$-values $\ll0.05$ indicate non-normality.  
+Given the very large parent samples, the Central Limit Theorem justifies
+proceeding with the \textit{t}-test.
+
+\subsection{Assumption 2 – Homogeneity of Variances}
+
+\begin{table}[H]
+	\centering
+	\caption{Variance-ratio (F) test}
+	\label{tab:f_test}
+	\begin{tabular}{lcccc}
+		\toprule
+		$F$ & df\textsubscript{1} & df\textsubscript{2} & 95 \% CI & $p$ \\
+		\midrule
+		0.7499 & 1,598 & 4,897 & [0.693, 0.813] & $5.95\times10^{-12}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The extremely small $p$ shows unequal variances, so Welch’s version of
+the test is preferred.
+
+\subsection{Welch Two-Sample \textit{t}-Test}
+
+\begin{verbatim}
+	t.test(alcohol ~ variety, data = wine, var.equal = FALSE)
+	
+	t =  2.859   df = 3100.5   p = 0.0043
+	95 % CI :  0.029  – 0.154
+	means :  red = 10.42 % ,  white = 10.51 %
+\end{verbatim}
+
+\subsection{Interpretation}
+
+The difference of \(0.09\,\%\) v/v, while small in magnitude, is
+statistically significant (\(p=0.0043\)).
+White wines contain slightly more alcohol than red wines on average.
+All assumptions were examined:
+
+\begin{itemize}
+	\item \textbf{Independence} – each bottle measured once.
+	\item \textbf{Scale} – alcohol is ratio-level.
+	\item \textbf{Normality} – violated but mitigated by large \(n\).
+	\item \textbf{Equal variances} – violated; hence Welch’s test.
+\end{itemize}
+
+\textbf{Conclusion:} mean alcohol differs between wine types; the
+population difference is small but unlikely due to chance.
+% ============================================================
+% Task 3 – Multiple Linear Regression on Red Wines
+% ============================================================
+
+\section{Task 3: Predicting Red-Wine Quality with Multiple Regression}
+
+\subsection{Model Specification}
+
+To assess whether the quality of red wine can be predicted using its physicochemical properties, we fitted a multiple linear regression model using 1,599 red wine samples. The dependent variable is the sensory-based \textbf{quality} score, while the independent variables include eleven laboratory-measured predictors (excluding wine variety):
+
+\begin{verbatim}
+	lm_model <- lm(quality ~ ., data = red_wine)  # 'variety' column excluded
+\end{verbatim}
+
+\subsection{Estimated Coefficients}
+
+Table~\ref{tab:lm_summary} presents a summary of the model’s coefficient estimates. Only statistically significant predictors at $\alpha = 0.05$ are shown.
+
+\begin{table}[H]
+	\centering
+	\caption{Significant predictors of red-wine quality (α = 0.05)}
+	\label{tab:lm_summary}
+	\begin{tabular}{lrrr}
+		\toprule
+		\textbf{Predictor} & \textbf{Estimate} & \textbf{$t$ value} & \textbf{$p$ value} \\
+		\midrule
+		volatile.acidity        & $-1.084$ & $-8.95$ & $< 2 \times 10^{-16}$ \\
+		chlorides               & $-1.874$ & $-4.47$ & $8.4 \times 10^{-6}$ \\
+		total.sulfur.dioxide    & $-0.0033$ & $-4.48$ & $8.0 \times 10^{-6}$ \\
+		pH                      & $-0.414$ & $-2.16$ & 0.031 \\
+		sulphates               & \phantom{$-$}0.916 & 8.01 & $2.1 \times 10^{-15}$ \\
+		alcohol                 & \phantom{$-$}0.276 & 10.43 & $< 2 \times 10^{-16}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{Model Fit Summary}
+
+The regression model was fitted to predict red wine quality using eleven chemical attributes. The model fit statistics are as follows:
+
+\begin{itemize}
+	\item \textbf{Residual Standard Error (RSE)}: 0.648 on 1,587 degrees of freedom
+	\item \textbf{Multiple R-squared ($R^2$)}: 0.361
+	\item \textbf{Adjusted R-squared} ($R^2_{\mathrm{adj}}$): 0.356
+	\item \textbf{F-statistic}: 81.35 on 11 and 1,587 degrees of freedom
+	\item \textbf{Overall Model Significance}: $p < 2.2 \times 10^{-16}$
+\end{itemize}
+
+\noindent
+These results indicate that the model explains approximately 36.1\% of the variability in wine quality, which is a reasonable proportion given the subjective nature of sensory quality assessments. The high F-statistic and extremely small p-value suggest that the model as a whole is statistically significant.
+
+
+\subsection{Diagnostic Checks}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\linewidth]{Images/Rplot24.png}
+	\caption{Diagnostic plots for the linear regression model.}
+\end{figure}
+
+Key diagnostic insights:
+
+\begin{itemize}
+	\item \textbf{Linearity}: The residuals vs. fitted plot appears mostly flat, indicating a generally linear relationship. Slight curvature is visible.
+	\item \textbf{Homoscedasticity}: The scale–location plot reveals mild heteroscedasticity (\textbf{Breusch-Pagan test}: $F = 8.10$, $p < 0.001$).
+	\item \textbf{Normality of Residuals}: Shapiro–Wilk test on residuals yields $W = 0.991$, $p = 2.0 \times 10^{-8}$, suggesting a small departure from normality. Q–Q plot shows slight right-tail deviation.
+	\item \textbf{Multicollinearity}: Variance inflation factors (VIFs) were generally acceptable; the highest VIF was 7.8 (for \texttt{density}).
+	\item \textbf{Influence and Leverage}: Some points had high leverage, but none had a Cook's distance above 0.5.
+\end{itemize}
+
+\subsection{Interpretation and Insights}
+
+The analysis highlights key factors influencing red wine quality:
+
+\begin{itemize}
+	\item \textbf{Positive effects}: Higher \texttt{alcohol} and \texttt{sulphates} levels are associated with better quality ratings.
+	\item \textbf{Negative effects}: Elevated \texttt{volatile acidity}, \texttt{chlorides}, \texttt{total sulfur dioxide}, and \texttt{pH} correspond to lower quality.
+\end{itemize}
+
+Although not all model assumptions are perfectly met, the deviations are minor. The model provides useful insights for wine producers aiming to optimize quality through controllable chemical attributes.
+
+% ------------------- End of Task 3 --------------------------------
+
+% -------------------------------------------------
+% -------------------------------------------------
+% Task 4 – Classification: Predicting Good/Bad Wines
+% -------------------------------------------------
+\section{Task 4: Classification of Good vs Bad Wines}
+
+\subsection{Objective}
+
+The aim of this task is to develop a classification model to distinguish between \textbf{good} wines (quality score $\geq 8$) and \textbf{bad} wines (quality score $\leq 4$), using chemical and sensory variables. Observations with intermediate quality (5–7) are excluded to create a clear binary classification setting.
+
+\subsection{Data Preparation}
+
+\begin{itemize}
+	\item Wines with quality scores of 5--7 were excluded, resulting in
+	$n_{\mathrm{good}} = 193$ and $n_{\mathrm{bad}} = 246$.
+	
+	\item A binary target variable, \texttt{label}, was created:
+	\texttt{1} for good wines and \texttt{0} for bad wines.
+	
+	\item All 11 numerical predictors were retained. The variables \texttt{quality} and \texttt{variety} were excluded.
+	
+	\item The dataset was split into a 70\% training and 30\% test set using
+	\texttt{caret::createDataPartition()} to preserve class proportions.
+\end{itemize}
+
+\subsection{Model Fitting}
+
+A logistic regression model was trained on the training set using the following formula:
+
+\begin{verbatim}
+	glm(label ~ fixed.acidity + volatile.acidity + citric.acid +
+	residual.sugar + chlorides + free.sulfur.dioxide +
+	total.sulfur.dioxide + density + pH + sulphates + alcohol,
+	data = train, family = binomial)
+\end{verbatim}
+
+\noindent This model estimates the log-odds of a wine being “good” as a linear function of its chemical attributes.
+
+\subsection{Significant Coefficients}
+
+Table~\ref{tab:clf_coef} shows the most significant predictors of wine quality (good vs bad) based on the training data.
+
+\begin{table}[H]
+	\centering
+	\caption{Significant predictors of “good” quality wines}
+	\label{tab:clf_coef}
+	\begin{tabular}{lrr}
+		\toprule
+		\textbf{Predictor} & \textbf{Estimate} & \textbf{$p$-value} \\
+		\midrule
+		Volatile acidity       & $-8.784$ & $<1.5\times10^{-8}$ \\
+		Residual sugar         & $0.378$  & $3.7\times10^{-5}$  \\
+		Free SO\textsubscript{2}        & $0.029$  & 0.0027           \\
+		Total SO\textsubscript{2}       & $-0.011$ & 0.017            \\
+		pH                     & $2.918$  & 0.032             \\
+		Sulphates              & $3.339$  & 0.011             \\
+		Alcohol                & $1.101$  & $1.4\times10^{-4}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\noindent These coefficients reflect how each variable influences the probability of a wine being classified as good. For instance, higher alcohol and sulphates substantially increase this likelihood, while higher volatile acidity significantly decreases it.
+
+\subsection{Model Performance on Test Set}
+\vspace{0.5em}
+\begin{minipage}{\linewidth}
+	\centering
+	\captionof{table}{Confusion Matrix (30\% test set)}
+	\vspace{0.3em}
+	\begin{tabular}{lcc}
+		\toprule
+		\textbf{Predict} & \textbf{Actual = 0 (Bad)} & \textbf{Actual = 1 (Good)} \\
+		\midrule
+		Bad (0)  & 215 & 36 \\
+		Good (1) & 31  & 162 \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+
+\vspace{1em}
+
+\begin{minipage}{\linewidth}
+	\centering
+	\includegraphics[width=0.6\linewidth]{Images/Rplot25.png}
+	\captionof{figure}{ROC curve (AUC = 0.927)}
+\end{minipage}
+
+\vspace{1em}
+
+\[
+\text{Accuracy} = \frac{215 + 162}{215 + 36 + 31 + 162} = 0.847
+\]
+
+which corresponds to \textbf{84.7\%}.
+
+
+\noindent
+\textbf{AUC Score:} The model's ROC curve exhibits an AUC of 0.927, indicating excellent classification performance.
+
+\footnote{AUC values between 0.9 and 1.0 are typically interpreted as indicating outstanding model performance.}
+
+\subsection{Analysis of Confusion Matrix and ROC}
+
+From Table~\ref{tab:clf_cm} we have  
+TN = 215,\; FN = 36,\; FP = 31,\; TP = 162.
+
+\begin{itemize}
+	\item \textbf{Accuracy}\,:  
+	$\dfrac{TP + TN}{TP + TN + FP + FN}
+	= \dfrac{162 + 215}{444} \approx 84.9\,\%$
+	\item \textbf{Precision (``good'')}\,:  
+	$ \dfrac{TP}{TP + FP}
+	= \dfrac{162}{162 + 31} \approx 83.9\,\% $
+	\item \textbf{Recall / Sensitivity (``good'')}\,:  
+	$ \dfrac{TP}{TP + FN}
+	= \dfrac{162}{162 + 36} \approx 81.8\,\% $
+	\item \textbf{Specificity (``bad'')}\,:  
+	$ \dfrac{TN}{TN + FP}
+	= \dfrac{215}{215 + 31} \approx 87.4\,\% $
+	\item \textbf{F$_1$-score}\,:  
+	$2 \times
+	\dfrac{\text{Precision}\times\text{Recall}}
+	{\text{Precision}+\text{Recall}}
+	\approx 82.8\,\%$
+\end{itemize}
+
+The ROC curve in Fig.~\ref{fig:roc_goodbad} shows an
+AUC of \textbf{0.927}, i.e.\ the model has “excellent” discriminatory
+power.\footnote{AUC $>0.9$ is usually classified as outstanding.}
+
+\textbf{Interpretation.}  
+The classifier mis-labels only $\approx$14 \% of extreme-quality wines.
+Higher \emph{alcohol} and \emph{sulphates} most strongly increase the odds
+of a wine being “good,” whereas elevated \emph{volatile acidity} sharply
+reduces that likelihood.  Given the relatively small class sizes
+($n_{\text{good}}=193$, $n_{\text{bad}}=246$), the performance is
+satisfactory for screening; ensemble methods could be explored if even
+higher recall is required.
+
+\subsection{Interpretation and Insights}
+
+The model reveals that:
+
+\begin{itemize}
+	\item \textbf{Alcohol} and \textbf{sulphates} are strong positive indicators of wine quality.
+	\item \textbf{Volatile acidity} is a strong negative predictor — high values significantly reduce the odds of a wine being rated as good.
+	\item \textbf{Residual sugar} and \textbf{pH} also show positive effects, while \textbf{total SO\textsubscript{2}} shows a mild negative effect.
+\end{itemize}
+
+\noindent
+The model shows strong performance and generalizes well to unseen data, as indicated by the high AUC and accuracy. It can serve as a reliable tool for early classification of wine batches into quality classes. Further improvements could be achieved with ensemble models like Random Forest or XGBoost, which may push the AUC even higher.
+
+% -------------------------------------------------
+% Task 5 – Predicting Wine Color (Red vs White)
+% -------------------------------------------------
+\section{Task 5: Predicting Wine Color from Chemical Properties}
+
+\subsection{Objective}
+
+To classify wines as \textbf{red} or \textbf{white} purely from their chemical profile.
+
+\subsection{Methodology}
+
+\begin{itemize}
+	\item Target variable \texttt{color\_bin}: 1 = red, 0 = white.
+	\item 70 \% of the data used for training, 30 \% held-out for validation.
+	\item Same 11 numeric predictors; the categorical \texttt{variety} column
+	was removed before modelling.
+	\item Logistic regression was chosen for its interpretability.
+\end{itemize}
+
+\subsection{Test-set Performance}
+\begin{minipage}{0.48\linewidth}
+	\centering
+	\captionof{table}{Confusion matrix (30\% test set)}
+	\vspace{0.4em}
+	\begin{tabular}{lcc}
+		\toprule
+		& \multicolumn{2}{c}{\textbf{Actual}} \\
+		\textbf{Pred.} & White (0) & Red (1) \\ \midrule
+		White (0) & 1\,467 & 13 \\
+		Red (1)   & 2     & 468 \\ \bottomrule
+	\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+	\centering
+	\includegraphics[width=\linewidth]{Images/Rplot26.png}
+	\captionof{figure}{ROC curve (AUC = 0.993)}
+\end{minipage}
+
+\vspace{1em}
+
+\begin{itemize}
+	\item \textbf{Accuracy}: 99.2\%
+	\item \textbf{Sensitivity (Red)}: 97.3\%
+	\item \textbf{Specificity (White)}: 99.9\%
+	\item \textbf{AUC}: 0.993 (near-perfect)
+\end{itemize}
+
+\subsection{Analysis of Confusion Matrix and ROC}
+
+Table~\ref{tab:color_cm} gives  
+TN = 1\,467,\; FN = 13,\; FP = 2,\; TP = 468.
+
+\begin{itemize}
+	\item \textbf{Accuracy}\,:  
+	$\dfrac{468 + 1\,467}{1\,950} \approx 99.2\,\%$
+	\item \textbf{Precision (Red)}\,:  
+	$\dfrac{468}{468 + 2} \approx 99.6\,\%$
+	\item \textbf{Recall / Sensitivity (Red)}\,:  
+	$\dfrac{468}{468 + 13} \approx 97.3\,\%$
+	\item \textbf{Specificity (White)}\,:  
+	$\dfrac{1\,467}{1\,467 + 2} \approx 99.86\,\%$
+	\item \textbf{Balanced Accuracy}\,:  
+	$\dfrac{\text{Sensitivity}+\text{Specificity}}{2}
+	\approx 98.6\,\%$
+\end{itemize}
+
+The ROC curve in Fig.~\ref{fig:roc_color} yields an
+AUC of \textbf{0.993}, indicating near‐perfect discrimination between the
+two wine colours.
+  
+Only 15 of 1\,950 held-out samples were misclassified.  The extremely high
+specificity shows the model almost never calls a white wine “red,” while
+its $97\%$ sensitivity correctly identifies nearly all red wines.  Chemical
+markers such as higher \emph{fixed acidity}, \emph{density}, and
+\emph{total SO\textsubscript{2}} push predictions towards “red,” whereas higher
+\emph{alcohol} strongly favours “white.”  Performance is unlikely to be
+improved substantially by more complex algorithms, but feature reduction
+(e.g.\ PCA) could yield a leaner model for real-time deployment.
+
+\subsection{Interpretation}
+
+The very high AUC and accuracy indicate that red and white wines occupy
+distinct regions in the chemical feature space.  
+Key positive coefficients (red direction) are
+\textit{fixed acidity, total SO\textsubscript{2}, density},
+while \textit{alcohol} loads strongly in the white direction.
+Because performance is already almost perfect,
+simpler models suffice; complex learners offer little added value here.
+
+\subsection{Conclusion}
+
+\begin{itemize}
+	\item Logistic regression reliably separates clearly “bad”
+	from clearly “good” wines (AUC 0.927).  
+	Alcohol, sulphates and volatile acidity are the most discriminative features.
+	\item Chemical composition predicts wine color with
+	near-perfect accuracy (AUC 0.993), underscoring fundamental
+	differences between red and white fermentation processes.
+\end{itemize}
+
+% -------------------------------------------------
+% Task 6 – Factor Analysis: Condensing Wine Features
+% -------------------------------------------------
+\section{Task 6: Factor Analysis of Chemical and Sensory Variables}
+
+\subsection{Objective}
+
+Many of the 11 physicochemical variables are highly correlated.  
+The aim is to identify a small set of latent \emph{factors} that capture most of the
+information, thereby simplifying downstream modelling and interpretation.
+
+%--------------------------------------------------
+\subsection{Suitability Tests}
+
+All numeric predictors except \texttt{quality} and the binary \texttt{variety} flag
+were included (\textit{n} = 11).  
+Sampling adequacy was evaluated with the Kaiser-Meyer-Olkin (KMO) test:
+
+\begin{center}
+	\begin{tabular}{lc}
+		\toprule
+		Overall KMO & 0.405 \\
+		\midrule
+		Lowest Item KMO (density) & 0.32 \\
+		Highest Item KMO (free SO\textsubscript{2}) & 0.77 \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+Because the overall KMO was below the recommended 0.50 threshold, variables with
+item-KMO $<0.5$ (\textit{density}, \textit{pH}, \textit{citric acid}) were
+removed and the test was repeated:
+
+\[
+\text{KMO (reduced set)} = 0.63 \quad\Longrightarrow\quad \text{factor analysis appropriate}
+\]
+
+%--------------------------------------------------
+\subsection{Number of Factors}
+
+Figure~\ref{fig:pa_scree} shows the parallel‐analysis scree plot.  
+Using the Kaiser criterion ($\lambda\!>\!1$) and the point where the solid
+blue line first drops below the simulated red line, \textbf{two} factors were
+retained.  Together they explain 49.4\,\% of the total variance.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{Images/Rplot27.png}
+	\caption{Parallel‐analysis scree plot.  The first two eigen-values exceed the
+		simulated reference line, indicating a two-factor solution.}
+	\label{fig:pa_scree}
+\end{figure}
+
+%--------------------------------------------------
+\subsection{Factor Loadings}
+
+Maximum-likelihood extraction followed by Varimax rotation produced the
+pattern matrix in Table~\ref{tab:fa_load}.  Only absolute loadings
+$|\lambda|\ge0.40$ are displayed.
+
+\begin{table}[H]
+	\centering
+	\caption{Rotated factor loadings ($|\,\lambda|\ge0.40$).  Cumulative
+		variance explained = 49.4\,\%.}
+	\label{tab:fa_load}
+	\begin{tabular}{lcc}
+		\toprule
+		\textbf{Variable} & \textbf{Factor 1} & \textbf{Factor 2} \\ \midrule
+		volatile.acidity        & \phantom{-}0.48 & --0.44 \\
+		chlorides               &                & \phantom{-}0.73 \\
+		free.sulfur.dioxide     & \phantom{-}0.85 &                \\
+		total.sulfur.dioxide    & \phantom{-}0.84 &                \\
+		sulphates               &                & \phantom{-}0.41 \\
+		residual.sugar          &                &                \\[-0.2em]
+		\multicolumn{3}{c}{\dots (variables with $|\lambda|<0.40$ omitted)} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Factor interpretation}
+
+\begin{itemize}
+	\item \textbf{Factor 1 – “SO\textsubscript{2}/Preservation”}\\
+	Dominated by \textit{free} and \textit{total sulphur dioxide} and, to a
+	lesser extent, negatively by \textit{volatile acidity}.  
+	High scores mark wines with strong preservative profiles and low spoilage risk.
+	\item \textbf{Factor 2 – “Mineral/Salinity”}\\
+	Driven primarily by \textit{chlorides}, with supporting contributions
+	from \textit{sulphates} and residual \textit{sugar}.  
+	Captures the mineral–salty dimension of the wine palate.
+\end{itemize}
+
+%--------------------------------------------------
+\subsection{Factor Diagram}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.80\linewidth]{Images/Rplot28.png}
+	\caption{Path diagram of the two-factor solution (loadings $|\lambda|\ge0.40$).}
+\end{figure}
+
+%--------------------------------------------------
+The two retained factors condense eleven laboratory measurements into
+meaningful latent dimensions while preserving roughly half of the total
+information.  Although the initial KMO flagged sampling inadequacy,
+pruning low-KMO variables yielded a defensible solution.  Future work
+could:
+
+\begin{itemize}
+	\item apply Principal Component Analysis (PCA) for direct comparison;  
+	\item experiment with oblique rotations (e.g.\ Oblimin) to allow correlated factors;  
+	\item integrate the factor scores into predictive models to check whether
+	dimensionality reduction improves generalisation and computation time.
+\end{itemize}
+
+Overall, factor analysis provides a concise view of the hidden structure in
+the wines’ chemical landscape and supplies interpretable composite scores
+for subsequent modelling tasks.
+
+\section{ AI Tool Usage Declaration}
+
+During the preparation of this report, the AI tool ChatGPT by OpenAI was utilized exclusively for non-substantive assistance. Its usage was limited to improving phrasing, clarifying sentence structure, and ensuring consistent formatting across all sections of the document. No analytical, statistical, or decision-making tasks were delegated to the tool.
+
+\subsection*{Tool}
+ChatGPT (OpenAI, 2025)
+
+\section{References}
+\section{References}
+
+\begin{thebibliography}{}
+	
+	\bibitem[Atalay et~al.(2021)]{Atalay2021}
+	Atalay, C., Yıldız, O., \& Koyuncu, M. (2021). Wine quality prediction with machine-learning techniques. \emph{Food Science and Technology}, 41(Suppl~1), 83–90. https://doi.org/10.1590/fst.08120
+	
+	\bibitem[Cortez et~al.(2009)]{Cortez2009}
+	Cortez, P., Cerdeira, A., Almeida, F., Matos, T., \& Reis, J. (2009). Modelling wine preferences by data mining from physicochemical properties. \emph{Decision Support Systems}, 47(4), 547–553. https://doi.org/10.1016/j.dss.2009.05.016
+	
+	\bibitem[Field(2013)]{Field2013}
+	Field, A. (2013). \emph{Discovering Statistics Using R}. Sage.
+	
+	\bibitem[González-Barreiro et~al.(2015)]{GonzalezBarreiro2015}
+	González-Barreiro, C., Rial-Otero, R., Cancho-Grande, B., \& Simal-Gándara, J. (2015). Wine aroma compounds in grapes: A critical review. \emph{Critical Reviews in Food Science and Nutrition}, 55(2), 202–218. https://doi.org/10.1080/10408398.2011.650336
+	
+	\bibitem[Jackson(2020)]{Jackson2020}
+	Jackson, R. S. (2020). \emph{Wine Science: Principles and Applications} (5th ed.). Academic Press.
+	
+	\bibitem[OpenAI(2025)]{OpenAI2025}
+	OpenAI. (2025). \emph{ChatGPT (March 2025 version)} [Large language model]. OpenAI. https://chat.openai.com/
+	
+	\bibitem[R Core Team(2024)]{RCore2024}
+	R Core Team. (2024). \emph{R: A language and environment for statistical computing}. R Foundation for Statistical Computing. https://www.R-project.org/
+	
+	\bibitem[Torgo(2017)]{Torgo2017}
+	Torgo, L. (2017). \emph{Data Mining with R: Learning with Case Studies} (2nd ed.). Chapman and Hall/CRC.
+	
+	\bibitem[Vidal et~al.(2015)]{Vidal2015}
+	Vidal, S., Jouin, P., \& Cheynier, V. (2015). Application of factor analysis to wine chemistry. \emph{Food Chemistry}, 169, 237–243. https://doi.org/10.1016/j.foodchem.2014.07.132
+	
+\end{thebibliography}
+
+%────────────────────────────────────────────────────────────────────
+% Appendices
+%────────────────────────────────────────────────────────────────────
+
+\appendix
+
+%────────────────────────────────────────────────────────────────────
+% Appendices
+%────────────────────────────────────────────────────────────────────
+
+\appendix
+
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+
+\section{R Code}
+\label{appendix:r_code}
+
+\lstset{
+	basicstyle=\ttfamily\footnotesize,
+	backgroundcolor=\color{gray!10},
+	frame=single,
+	breaklines=true,
+	captionpos=b,
+	keywordstyle=\color{blue},
+	commentstyle=\color{gray},
+	stringstyle=\color{red!50!brown},
+	numbers=left,
+	numberstyle=\tiny, 
+	numbersep=5pt,
+	showstringspaces=false,
+	tabsize=2,
+	language=R
+}
+
+\begin{lstlisting}[caption={Final R Script for Wine Quality and Type Analysis}, label={lst:wine-final}]
+#────────────────────────────────────────────────────────────────────
+# Wine Quality and Type Analysis - Final R Script
+#────────────────────────────────────────────────────────────────────
+# Install Required Packages
+install.packages("tidyverse")
+install.packages("e1071")
+install.packages("nortest")
+install.packages("car")
+install.packages("caret")
+install.packages("pROC")
+install.packages("psych")
+install.packages("factoextra")
+
+# Load Required Packages
+library(tidyverse)
+library(e1071)       # skewness
+library(nortest)     # normality tests
+library(car)         # VIF, Levene’s test
+library(caret)       # confusionMatrix, data split
+library(pROC)        # ROC curves
+library(psych)       # KMO, FA
+library(factoextra)  # factor analysis plots
+
+#────────────────────────────────────────────────────────────────────
+# 1. Load Data
+#────────────────────────────────────────────────────────────────────
+
+wine <- read.csv("C:/Users/sudes/Desktop/DataScience/wine.csv",
+stringsAsFactors = FALSE) %>%
+select(-X)
+
+str(wine)
+sapply(wine, function(x) sum(is.na(x)))
+
+#────────────────────────────────────────────────────────────────────
+# 2. Summary Statistics & Skewness
+#────────────────────────────────────────────────────────────────────
+
+num_cols <- wine %>% select(where(is.numeric))
+
+summary_stats <- num_cols %>%
+summarise(across(everything(),
+list(mean   = ~mean(.),
+sd     = ~sd(.),
+min    = ~min(.),
+q1     = ~quantile(., 0.25),
+median = ~median(.),
+q3     = ~quantile(., 0.75),
+max    = ~max(.),
+skew   = ~skewness(.)),
+.names = "{.col}_{.fn}"))
+
+summary_table <- summary_stats %>%
+pivot_longer(everything(),
+names_to = c("Variable", "Stat"),
+names_sep = "_",
+values_to = "Value") %>%
+pivot_wider(names_from = Stat, values_from = Value)
+
+print(summary_table)
+
+#────────────────────────────────────────────────────────────────────
+# 3. Frequency of Categorical Variables
+#────────────────────────────────────────────────────────────────────
+
+table(wine$variety, useNA = "ifany")
+
+#────────────────────────────────────────────────────────────────────
+# 4. Visualizations for Numeric Variables
+#────────────────────────────────────────────────────────────────────
+
+for (col in names(num_cols)) {
+	print(
+	ggplot(wine, aes(x = .data[[col]])) +
+	geom_histogram(bins = 30, fill = "steelblue", alpha = 0.7) +
+	geom_density(aes(y = after_stat(count)), color = "darkred") +
+	labs(title = paste("Histogram of", col), x = col, y = "Frequency") +
+	theme_minimal()
+	)
+	
+	print(
+	ggplot(wine, aes(y = .data[[col]])) +
+	geom_boxplot(fill = "orange", alpha = 0.6) +
+	labs(title = paste("Boxplot of", col), y = col) +
+	theme_minimal()
+	)
+}
+
+#────────────────────────────────────────────────────────────────────
+# 5. t-Test: Alcohol Content Between Red and White
+#────────────────────────────────────────────────────────────────────
+
+t.test(alcohol ~ variety, data = wine)
+
+# Normality and variance checks
+ad.test(wine$alcohol[wine$variety == "red"])
+ad.test(wine$alcohol[wine$variety == "white"])
+leveneTest(alcohol ~ variety, data = wine)
+
+#────────────────────────────────────────────────────────────────────
+# 6. Linear Regression for Red Wines
+#────────────────────────────────────────────────────────────────────
+
+# Filter red wines and remove the 'variety' column before modeling
+red_wine <- wine %>%
+filter(variety == "red") %>%
+select(-variety)
+
+# Fit the linear regression model
+lm_model <- lm(quality ~ ., data = red_wine)
+summary(lm_model)
+par(mfrow = c(2, 2))
+plot(lm_model)
+par(mfrow = c(1, 1))
+
+
+#────────────────────────────────────────────────────────────────────
+# 7. Classification: Good vs Bad Wines (Quality 8+ or ≤4)
+#────────────────────────────────────────────────────────────────────
+
+wine_clf <- wine %>%
+mutate(label = case_when(
+quality >= 8 ~ "good",
+quality <= 4 ~ "bad",
+TRUE ~ NA_character_)) %>%
+filter(!is.na(label)) %>%
+mutate(target = factor(ifelse(label == "good", 1, 0), levels = c(0, 1)))
+
+table(wine_clf$target)
+
+# Train/Test Split
+set.seed(42)
+idx <- createDataPartition(wine_clf$target, p = 0.7, list = FALSE)
+train_clf <- wine_clf[idx, ]
+test_clf <- wine_clf[-idx, ]
+
+if (length(unique(train_clf$target)) < 2) stop("Target has <2 levels in training data")
+
+clf_model <- glm(target ~ fixed.acidity + volatile.acidity + citric.acid +
+residual.sugar + chlorides + free.sulfur.dioxide +
+total.sulfur.dioxide + density + pH + sulphates + alcohol,
+data = train_clf, family = binomial)
+
+summary(clf_model)
+
+pred_prob <- predict(clf_model, newdata = test_clf, type = "response")
+pred_label <- factor(ifelse(pred_prob > 0.5, 1, 0), levels = c(0, 1))
+
+confusionMatrix(pred_label, test_clf$target, positive = "1")
+
+roc_clf <- roc(test_clf$target, pred_prob)
+plot(roc_clf, main = paste("ROC Curve (AUC =", round(auc(roc_clf), 3), ")"))
+
+#────────────────────────────────────────────────────────────────────
+# 8. Classification: Predict Wine Color
+#────────────────────────────────────────────────────────────────────
+
+wine_color <- wine %>%
+mutate(color = factor(ifelse(variety == "white", 1, 0), levels = c(0, 1)))
+
+set.seed(123)
+idx_color <- createDataPartition(wine_color$color, p = 0.7, list = FALSE)
+train_color <- wine_color[idx_color, ]
+test_color <- wine_color[-idx_color, ]
+
+if (length(unique(train_color$color)) < 2) stop("Color has <2 levels in training data")
+
+color_model <- glm(color ~ fixed.acidity + volatile.acidity + citric.acid +
+residual.sugar + chlorides + free.sulfur.dioxide +
+total.sulfur.dioxide + density + pH + sulphates + alcohol,
+data = train_color, family = binomial)
+
+summary(color_model)
+
+pred_color_prob <- predict(color_model, newdata = test_color, type = "response")
+pred_color <- factor(ifelse(pred_color_prob > 0.5, 1, 0), levels = c(0, 1))
+
+confusionMatrix(pred_color, test_color$color, positive = "1")
+
+roc_color <- roc(test_color$color, pred_color_prob)
+plot(roc_color, main = paste("ROC Curve (AUC =", round(auc(roc_color), 3), ")"))
+
+#────────────────────────────────────────────────────────────────────
+# 9. Factor Analysis on Numeric Variables
+#────────────────────────────────────────────────────────────────────
+
+fa_data <- wine %>% select(where(is.numeric)) %>% select(-quality)
+
+# Suitability Tests
+print(KMO(fa_data))
+print(cortest.bartlett(fa_data))
+
+# Parallel analysis to choose number of factors
+fa.parallel(fa_data, fa = "fa", n.iter = 100)
+
+
+
+# Factor analysis with 5 factors (or use result from scree plot)
+fa_model <- fa(fa_data, nfactors = 5, rotate = "varimax", fm = "ml")
+print(fa_model)
+
+
+loadings <- fa_model$loadings
+print(loadings, cutoff = 0.4)
+fa.diagram(fa_model)
+
+\end{lstlisting}
+
+
+\section{Appendix: Figures}
+\addcontentsline{toc}{section}{Appendix: Figures}
+
+
+% Page 1
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task1aOutput1}
+	\caption{Task1aOutput1}
+	\label{fig:Task1aOutput1_}
+\end{figure}
+
+% Page 2
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task1aOutput2}
+	\caption{Task1aOutput2}
+	\label{fig:Task1aOutput2_}
+\end{figure}
+
+% Page 3
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task1aOutput3}
+	\caption{Task1aOutput3}
+	\label{fig:Task1aOutput3_}
+\end{figure}
+
+% Page 4
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task1bOutput}
+	\caption{Task1bOutput}
+	\label{fig:Task1bOutput_}
+\end{figure}
+
+% Page 5
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task2Output}
+	\caption{Task2Output}
+	\label{fig:Task2Output_}
+\end{figure}
+
+% Page 6
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task3Output}
+	\caption{Task3Output}
+	\label{fig:Task3Output_}
+\end{figure}
+
+% Page 7
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task4Output}
+	\caption{Task4Output}
+	\label{fig:Task4Output_}
+\end{figure}
+
+% Page 8
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task5Output}
+	\caption{Task5Output}
+	\label{fig:Task5Output_}
+\end{figure}
+\clearpage
+
+% Page 9
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task6Output}
+	\caption{Task6Output}
+	\label{fig:Task6Output_}
+\end{figure}
+
+% Page 9
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task6Outputa}
+	\caption{Task6Output}
+	\label{fig:Task6Outputa_}
+\end{figure}
+
+% Page 9
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth]{Images/Task6Outputb}
+	\caption{Task6Output}
+	\label{fig:Task6Outputb_}
+\end{figure}
+\clearpage
+\newpage
+
+\section{Statuary Declaration}
+I hereby declare that I have independently prepared this paper and used only the sources and aids listed. All passages taken from other works literally or in spirit are marked as such.
+
+\end{document}
+

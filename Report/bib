@@ -1,0 +1,35 @@
+% BibTeX Entries
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+@book{jackson2020,
+  author = {Ronald S. Jackson},
+  title = {Wine Science: Principles and Applications},
+  year = {2020},
+  edition = {5th},
+  publisher = {Elsevier},
+  address = {Cambridge, MA}
+}
+
+@article{winearoma2015,
+  author = {González-Barreiro, Carmen and Rial-Otero, Rubén and Cancho-Grande, Beatriz and Simal-Gándara, Jesús},
+  title = {Wine Aroma: A Review of Chemical Bases and Sensory Evaluation Techniques},
+  journal = {Critical Reviews in Food Science and Nutrition},
+  year = {2015},
+  volume = {55},
+  number = {2},
+  pages = {202--218},
+  doi = {10.1080/10408398.2011.650336}
+}
+
+@inproceedings{cortez2009,
+  author = {Paulo Cortez and António Cerdeira and Fernando Almeida and Telmo Matos and José Reis},
+  title = {Modeling Wine Preferences by Data Mining from Physicochemical Properties},
+  booktitle = {Decision Support Systems},
+  year = {2009},
+  volume = {47},
+  number = {4},
+  pages = {547--553},
+  publisher = {Elsevier}
+}
