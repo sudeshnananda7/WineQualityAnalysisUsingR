@@ -32,13 +32,19 @@ Statistical analysis and classification of 6,497 Portuguese red and white wines,
 ## Repository Structure
 
 ```
-├── wine.csv               # Dataset
-├── wine_analysis.R        # Main analysis script (Tasks 1–6)
-├── ProjectAssignment.R    # Assignment script
-├── Data Science.tex       # LaTeX report source
-├── Data Science.pdf       # Final report
-└── Images/                # Plots and task outputs
+├── Code/
+│   ├── wine.csv               # Dataset (6,497 wines)
+│   ├── wine_analysis.R        # Main analysis script (Tasks 1–6)
+│   └── ProjectAssignment.R    # Assignment script
+├── Report/
+│   ├── Data Science.tex       # LaTeX report source
+│   ├── Data Science.pdf       # Final report
+│   └── bib                    # Bibliography
+├── Images/                    # Plots and task outputs
+└── README.md
 ```
+
+The full report with all plots and interpretations is in [`Report/Data Science.pdf`](Report/Data%20Science.pdf).
 
 ## How to Run
 
@@ -49,7 +55,11 @@ Statistical analysis and classification of 6,497 Portuguese red and white wines,
                       "nortest", "factoextra", "gridExtra", "scales",
                       "viridis", "RColorBrewer"))
    ```
-3. Open `wine_analysis.R`, set the working directory to the repository folder and run the script.
+3. Open `Code/wine_analysis.R`, set the working directory to the `Code` folder (so the script finds `wine.csv`) and run it:
+   ```r
+   setwd("path/to/WineQualityAnalysisUsingR/Code")
+   source("wine_analysis.R")
+   ```
 
 ## Tools
 
